@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens ─── */
+@theme {
+  /* Backgrounds */
+  --color-bg-primary: #FFFFFF;
+  --color-bg-surface: #F7F8FA;
+  --color-bg-surface-hover: #F0F1F3;
+  --color-bg-sidebar: #1A1A2E;
+  --color-bg-sidebar-hover: #25254A;
+
+  /* Text */
+  --color-text-primary: #111827;
+  --color-text-secondary: #6B7280;
+  --color-text-muted: #9CA3AF;
+  --color-text-inverse: #FFFFFF;
+
+  /* Borders */
+  --color-border-default: #E5E7EB;
+  --color-border-strong: #D1D5DB;
+
+  /* Accent */
+  --color-accent-primary: #2563EB;
+  --color-accent-primary-hover: #1D4ED8;
+  --color-accent-primary-light: #EFF6FF;
+
+  /* Status Colors (Week Lifecycle) */
+  --color-status-draft: #F59E0B;
+  --color-status-draft-bg: #FFFBEB;
+  --color-status-locked: #3B82F6;
+  --color-status-locked-bg: #EFF6FF;
+  --color-status-reconciling: #8B5CF6;
+  --color-status-reconciling-bg: #F5F3FF;
+  --color-status-reconciled: #10B981;
+  --color-status-reconciled-bg: #ECFDF5;
+  --color-status-carry: #EF4444;
+  --color-status-carry-bg: #FEF2F2;
+
+  /* Chess Layer Categories */
+  --color-chess-strategic: #2563EB;
+  --color-chess-operational: #F59E0B;
+  --color-chess-development: #10B981;
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+
+  /* Corner Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+/* ─── Base ─── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
