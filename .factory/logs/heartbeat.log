@@ -1,0 +1,20 @@
+[heartbeat 2026-03-20T17:00:04] Starting factory watchdog
+[0;34m[heartbeat 2026-03-20T17:00:04] Starting factory watchdog[0m
+[0;34m[heartbeat 2026-03-20T17:00:04] Spec: /Users/sebastian/dev/gauntlet/ST6/.factory/spec-1774044004161.json[0m
+[heartbeat 2026-03-20T17:00:04] Spec: /Users/sebastian/dev/gauntlet/ST6/.factory/spec-1774044004161.json
+[0;34m[heartbeat 2026-03-20T17:00:04] Project: /Users/sebastian/dev/gauntlet/ST6[0m
+[heartbeat 2026-03-20T17:00:04] Project: /Users/sebastian/dev/gauntlet/ST6
+[heartbeat 2026-03-20T17:00:04] Stall threshold: 300s
+[0;34m[heartbeat 2026-03-20T17:00:04] Stall threshold: 300s[0m
+[0;34m[heartbeat 2026-03-20T17:00:04] Max restarts: 5[0m
+[heartbeat 2026-03-20T17:00:04] Max restarts: 5
+[0;34m[heartbeat 2026-03-20T17:00:04] Starting factory runner (attempt 1/5)[0m
+[heartbeat 2026-03-20T17:00:04] Starting factory runner (attempt 1/5)
+[0;34m[heartbeat 2026-03-20T17:00:04] Runner PID: 96354[0m
+[heartbeat 2026-03-20T17:00:04] Runner PID: 96354
+[1;33m[factory 17:00:04] WARN:[0m No credentials file found. Skipping auth check.
+[0;34m[factory 17:00:04][0m Initializing factory for input: /Users/sebastian/dev/gauntlet/ST6/.factory/spec-1774044004161.json
+[0;34m[factory 17:00:04][0m Input: JSON spec
+[0;34m[factory 17:00:04][0m Factory started. Input: /Users/sebastian/dev/gauntlet/ST6/.factory/spec-1774044004161.json
+[0;34m[factory 17:00:04][0m Phase: intake (iteration 1/10)
+[0;34m[factory 17:00:04][0m Starting phase: intake (session: factory-intake-1774044004, attempt: 1)
