@@ -124,3 +124,16 @@ export function getNextWeekStart(weekStart: string): string {
   date.setUTCDate(date.getUTCDate() + 7)
   return formatDateUTC(date)
 }
+
+/**
+ * Validates that a date string is a valid YYYY-MM-DD format and falls on a Monday.
+ */
+export function isValidWeekStart(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false
+  const date = parseDate(dateStr)
+  if (isNaN(date.getTime())) return false
+  // Verify the date round-trips (catches invalid dates like 2026-02-30)
+  if (formatDateUTC(date) !== dateStr) return false
+  // Must be a Monday (getUTCDay() === 1)
+  return date.getUTCDay() === 1
+}

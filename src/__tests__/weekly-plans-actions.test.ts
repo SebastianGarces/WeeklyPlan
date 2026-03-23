@@ -8,6 +8,7 @@ vi.mock('next/cache', () => ({
 
 vi.mock('@/lib/auth', () => ({
   auth: vi.fn(),
+  resolveSession: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => {
@@ -53,10 +54,10 @@ import {
   finalizeReconciliation,
   getUserWeeklyPlans,
 } from '@/actions/weekly-plans'
-import { auth } from '@/lib/auth'
+import { resolveSession } from '@/lib/auth'
 import { db } from '@/lib/db'
 
-const mockAuth = vi.mocked(auth)
+const mockAuth = vi.mocked(resolveSession)
 
 describe('Weekly Plans Server Actions', () => {
   beforeEach(() => {

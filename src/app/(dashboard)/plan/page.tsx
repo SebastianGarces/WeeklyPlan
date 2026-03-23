@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { PlanCategoryGroup } from "@/components/plan/plan-category-group";
 import { PlanPageClient } from "@/components/plan/plan-page-client";
+import { PlanSummaryStats } from "@/components/plan/plan-summary-stats";
 
 export default async function PlanPage() {
   const session = await auth();
@@ -26,6 +27,13 @@ export default async function PlanPage() {
 
   const categoryOrder = ["strategic", "development", "operational"];
 
+  // Compute aggregates for summary stats
+  const effortCounts = { S: 0, M: 0, L: 0 };
+  plan.commits.forEach((c) => effortCounts[c.effortSize as "S" | "M" | "L"]++);
+  const alignmentPercentage = plan.commits.length > 0
+    ? Math.round(plan.commits.filter((c) => c.outcome).length / plan.commits.length * 100)
+    : 0;
+
   return (
     <div>
       <PageHeader
@@ -35,6 +43,14 @@ export default async function PlanPage() {
       >
         <PlanPageClient planId={plan.id} status={plan.status} />
       </PageHeader>
+
+      {plan.commits.length > 0 && (
+        <PlanSummaryStats
+          totalCommits={plan.commits.length}
+          effortCounts={effortCounts}
+          alignmentPercentage={alignmentPercentage}
+        />
+      )}
 
       {categoryOrder.map((cat) =>
         grouped[cat] ? (

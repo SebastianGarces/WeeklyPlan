@@ -20,14 +20,14 @@ interface TeamMemberRowProps {
 export function TeamMemberRow({ member }: TeamMemberRowProps) {
   const router = useRouter();
 
-  const statusVariant = (
-    {
-      draft: "draft",
-      locked: "locked",
-      reconciling: "reconciling",
-      reconciled: "reconciled",
-    } as Record<string, string>
-  )[member.status] || "draft";
+  type StatusVariant = "draft" | "locked" | "reconciling" | "reconciled";
+  const statusMap: Record<string, StatusVariant> = {
+    draft: "draft",
+    locked: "locked",
+    reconciling: "reconciling",
+    reconciled: "reconciled",
+  };
+  const statusVariant: StatusVariant = statusMap[member.status] || "draft";
 
   return (
     <tr
@@ -41,8 +41,7 @@ export function TeamMemberRow({ member }: TeamMemberRowProps) {
         </div>
       </td>
       <td className="py-3 px-4">
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <Badge variant={statusVariant as any}>{member.status.toUpperCase()}</Badge>
+        <Badge variant={statusVariant}>{member.status.toUpperCase()}</Badge>
       </td>
       <td className="py-3 px-4 text-sm text-text-primary">{member.commitCount}</td>
       <td className="py-3 px-4 text-sm text-text-primary">{member.alignmentPercentage}%</td>

@@ -7,6 +7,7 @@ import {
   isCurrentWeek,
   getPreviousWeekStart,
   getNextWeekStart,
+  isValidWeekStart,
 } from '@/lib/week'
 
 describe('Week Utilities', () => {
@@ -91,6 +92,36 @@ describe('Week Utilities', () => {
 
     it('returns false for a past week', () => {
       expect(isCurrentWeek('2020-01-06')).toBe(false)
+    })
+  })
+
+  describe('isValidWeekStart', () => {
+    it('returns true for a valid Monday date', () => {
+      expect(isValidWeekStart('2026-03-16')).toBe(true)
+    })
+
+    it('returns true for another valid Monday', () => {
+      expect(isValidWeekStart('2026-03-23')).toBe(true)
+    })
+
+    it('returns false for a Tuesday', () => {
+      expect(isValidWeekStart('2026-03-17')).toBe(false)
+    })
+
+    it('returns false for a Sunday', () => {
+      expect(isValidWeekStart('2026-03-22')).toBe(false)
+    })
+
+    it('returns false for invalid format', () => {
+      expect(isValidWeekStart('not-a-date')).toBe(false)
+    })
+
+    it('returns false for empty string', () => {
+      expect(isValidWeekStart('')).toBe(false)
+    })
+
+    it('returns false for partial date', () => {
+      expect(isValidWeekStart('2026-03')).toBe(false)
     })
   })
 })

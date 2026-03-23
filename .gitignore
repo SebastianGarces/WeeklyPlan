@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+
+# next.js build
+.next/
+out/
+
+# build artifacts
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# debug
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# claude code
+.claude/
+
+# factory logs and artifacts
+.factory/
+
+# agents/skills (local tooling)
+.agents/
+skills-lock.json

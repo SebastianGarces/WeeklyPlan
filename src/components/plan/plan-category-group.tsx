@@ -12,8 +12,13 @@ interface PlanCategoryGroupProps {
   commits: {
     id: string;
     title: string;
+    description: string | null;
     priority: number;
     effortSize: "S" | "M" | "L";
+    carriedForwardFromId: string | null;
+    carriedForwardFrom: {
+      weeklyPlan: { weekStartDate: string };
+    } | null;
     outcome: {
       id: string;
       name: string;
@@ -29,6 +34,9 @@ interface PlanCategoryGroupProps {
 export function PlanCategoryGroup({ category, commits }: PlanCategoryGroupProps) {
   const config = categoryConfig[category] || { label: category, color: "bg-text-muted" };
 
+  const effortCounts = { S: 0, M: 0, L: 0 };
+  commits.forEach((c) => effortCounts[c.effortSize]++);
+
   return (
     <div className="mb-6">
       <div className="mb-3 flex items-center gap-2">
@@ -36,6 +44,7 @@ export function PlanCategoryGroup({ category, commits }: PlanCategoryGroupProps)
         <span className="text-base font-semibold text-text-primary">{config.label}</span>
         <span className="text-sm text-text-muted">
           {commits.length} {commits.length === 1 ? "commit" : "commits"}
+          <span className="ml-4 text-xs text-text-muted">({effortCounts.S}S · {effortCounts.M}M · {effortCounts.L}L)</span>
         </span>
       </div>
       <div className="space-y-2">

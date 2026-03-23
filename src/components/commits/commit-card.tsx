@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { CarriedForwardBadge } from "@/components/ui/carried-forward-badge";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,9 @@ export interface CommitData {
   carryForward: boolean;
   carriedForwardFromId: string | null;
   outcome: CommitOutcome | null;
+  carriedForwardFrom?: {
+    weeklyPlan: { weekStartDate: string };
+  } | null;
 }
 
 interface CommitCardProps {
@@ -62,6 +66,14 @@ export function CommitCard({ commit, isDraft, onEdit }: CommitCardProps) {
           <Badge variant="effort">{commit.effortSize}</Badge>
         </div>
       </div>
+
+      {commit.carriedForwardFrom && (
+        <div className="mt-2">
+          <CarriedForwardBadge
+            sourceWeekStart={commit.carriedForwardFrom.weeklyPlan.weekStartDate}
+          />
+        </div>
+      )}
 
       {commit.outcome && (
         <div className="mt-2 flex items-center gap-1 text-xs text-text-muted">

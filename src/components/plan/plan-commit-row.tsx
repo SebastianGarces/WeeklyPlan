@@ -1,12 +1,18 @@
 import { Badge } from "@/components/ui/badge";
-import { Lock, ChevronRight } from "lucide-react";
+import { CarriedForwardBadge } from "@/components/ui/carried-forward-badge";
+import { ChevronRight } from "lucide-react";
 
 interface PlanCommitRowProps {
   commit: {
     id: string;
     title: string;
+    description: string | null;
     priority: number;
     effortSize: "S" | "M" | "L";
+    carriedForwardFromId: string | null;
+    carriedForwardFrom: {
+      weeklyPlan: { weekStartDate: string };
+    } | null;
     outcome: {
       id: string;
       name: string;
@@ -26,6 +32,9 @@ export function PlanCommitRow({ commit }: PlanCommitRowProps) {
         <Badge variant="priority">P{commit.priority}</Badge>
         <div>
           <span className="text-sm font-semibold text-text-primary">{commit.title}</span>
+          {commit.description && (
+            <p className="mt-1 text-xs text-text-secondary line-clamp-2">{commit.description}</p>
+          )}
           {commit.outcome && (
             <div className="mt-0.5 flex items-center gap-1 text-xs text-text-muted">
               <span>{commit.outcome.definingObjective.rallyCry.name}</span>
@@ -35,11 +44,15 @@ export function PlanCommitRow({ commit }: PlanCommitRowProps) {
               <span className="text-accent-primary">{commit.outcome.name}</span>
             </div>
           )}
+          {commit.carriedForwardFrom && (
+            <div className="mt-1">
+              <CarriedForwardBadge sourceWeekStart={commit.carriedForwardFrom.weeklyPlan.weekStartDate} />
+            </div>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-2">
         <Badge variant="effort">{commit.effortSize}</Badge>
-        <Lock size={14} className="text-text-muted" />
       </div>
     </div>
   );

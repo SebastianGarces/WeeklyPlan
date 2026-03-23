@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useToast } from "@/components/ui/toast";
 import { startReconciliation } from "@/actions/weekly-plans";
 import { GitPullRequest } from "lucide-react";
 
@@ -12,22 +15,42 @@ interface PlanPageClientProps {
 
 export function PlanPageClient({ planId, status }: PlanPageClientProps) {
   const router = useRouter();
+  const { toast } = useToast();
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   async function handleStartReconciliation() {
+    setLoading(true);
     try {
       await startReconciliation(planId);
+      toast("Reconciliation started", "success");
       router.push("/reconciliation");
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to start reconciliation");
+      toast(err instanceof Error ? err.message : "Failed to start reconciliation", "error");
+    } finally {
+      setLoading(false);
+      setShowConfirm(false);
     }
   }
 
   if (status !== "locked") return null;
 
   return (
-    <Button onClick={handleStartReconciliation}>
-      <GitPullRequest size={16} />
-      Start Reconciliation
-    </Button>
+    <>
+      <Button onClick={() => setShowConfirm(true)}>
+        <GitPullRequest size={16} />
+        Start Reconciliation
+      </Button>
+
+      <ConfirmDialog
+        isOpen={showConfirm}
+        onClose={() => setShowConfirm(false)}
+        onConfirm={handleStartReconciliation}
+        title="Start Reconciliation?"
+        description="You'll review each commit and mark it as Done, Partial, or Not Done."
+        confirmLabel="Start Reconciliation"
+        loading={loading}
+      />
+    </>
   );
 }

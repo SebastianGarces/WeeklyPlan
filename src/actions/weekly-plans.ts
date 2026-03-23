@@ -1,17 +1,63 @@
 "use server";
 
-import { auth } from "@/lib/auth";
+import { resolveSession } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { weeklyPlans, weeklyCommits } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getNextWeekStart } from "@/lib/week";
 
 export async function getOrCreateWeeklyPlan(weekStartDate: string) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
   const userId = session.user.id;
 
   // Try to find existing plan with commits
+  const existing = await db.query.weeklyPlans.findFirst({
+    where: (wp, { eq: e, and: a }) =>
+      a(e(wp.userId, userId), e(wp.weekStartDate, weekStartDate)),
+    with: {
+      commits: {
+        orderBy: (c, { asc }) => [asc(c.priority)],
+        with: {
+          outcome: {
+            with: {
+              definingObjective: {
+                with: {
+                  rallyCry: true,
+                },
+              },
+            },
+          },
+          carriedForwardFrom: {
+            with: {
+              weeklyPlan: {
+                columns: { weekStartDate: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (existing) return existing;
+
+  // Create new DRAFT plan
+  const insertResult = await db
+    .insert(weeklyPlans)
+    .values({ userId, weekStartDate, status: "draft" })
+    .returning();
+  const plan = insertResult[0];
+
+  return { ...plan, commits: [] as never[] };
+}
+
+export async function getWeeklyPlan(weekStartDate: string) {
+  const session = await resolveSession();
+  if (!session?.user) throw new Error("Unauthorized");
+  const userId = session.user.id;
+
   const existing = await db.query.weeklyPlans.findFirst({
     where: (wp, { eq: e, and: a }) =>
       a(e(wp.userId, userId), e(wp.weekStartDate, weekStartDate)),
@@ -33,20 +79,11 @@ export async function getOrCreateWeeklyPlan(weekStartDate: string) {
     },
   });
 
-  if (existing) return existing;
-
-  // Create new DRAFT plan
-  const insertResult = await db
-    .insert(weeklyPlans)
-    .values({ userId, weekStartDate, status: "draft" })
-    .returning();
-  const plan = insertResult[0];
-
-  return { ...plan, commits: [] as never[] };
+  return existing || null;
 }
 
 export async function lockWeeklyPlan(planId: string) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const plan = await db.query.weeklyPlans.findFirst({
@@ -71,11 +108,13 @@ export async function lockWeeklyPlan(planId: string) {
     .where(eq(weeklyPlans.id, planId))
     .returning();
 
+  revalidatePath("/commits");
+  revalidatePath("/plan");
   return lockResult[0];
 }
 
 export async function startReconciliation(planId: string) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const plan = await db.query.weeklyPlans.findFirst({
@@ -93,11 +132,13 @@ export async function startReconciliation(planId: string) {
     .where(eq(weeklyPlans.id, planId))
     .returning();
 
+  revalidatePath("/plan");
+  revalidatePath("/reconciliation");
   return reconResult[0];
 }
 
 export async function finalizeReconciliation(planId: string) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const plan = await db.query.weeklyPlans.findFirst({
@@ -179,12 +220,74 @@ export async function finalizeReconciliation(planId: string) {
       }
     }
 
+    revalidatePath("/reconciliation");
+    revalidatePath("/history");
+    revalidatePath("/commits");
     return updated;
   });
 }
 
+export async function updatePlanReflection(planId: string, notes: string) {
+  const session = await resolveSession();
+  if (!session?.user) throw new Error("Unauthorized");
+
+  const plan = await db.query.weeklyPlans.findFirst({
+    where: (wp, { eq: e }) => e(wp.id, planId),
+  });
+
+  if (!plan) throw new Error("Plan not found");
+  if (plan.userId !== session.user.id) throw new Error("Forbidden");
+  if (plan.status !== "reconciling")
+    throw new Error("Plan must be in RECONCILING state");
+
+  const result = await db
+    .update(weeklyPlans)
+    .set({ reflectionNotes: notes, updatedAt: new Date() })
+    .where(eq(weeklyPlans.id, planId))
+    .returning();
+
+  revalidatePath("/reconciliation");
+  return result[0];
+}
+
+export async function getWeeklyPlanDetail(weekStartDate: string, userId?: string) {
+  const session = await resolveSession();
+  if (!session?.user) throw new Error("Unauthorized");
+  const targetUserId = userId || session.user.id;
+
+  const plan = await db.query.weeklyPlans.findFirst({
+    where: (wp, { eq: e, and: a }) =>
+      a(e(wp.userId, targetUserId), e(wp.weekStartDate, weekStartDate)),
+    with: {
+      commits: {
+        orderBy: (c, { asc }) => [asc(c.priority)],
+        with: {
+          outcome: {
+            with: {
+              definingObjective: {
+                with: {
+                  rallyCry: true,
+                },
+              },
+            },
+          },
+          carriedForwardFrom: {
+            with: {
+              weeklyPlan: {
+                columns: { weekStartDate: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return plan || null;
+}
+
 export async function getUserWeeklyPlans(userId?: string) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const targetUserId = userId || session.user.id;

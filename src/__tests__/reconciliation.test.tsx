@@ -16,15 +16,34 @@ import { ReconciliationProgress } from '@/components/reconciliation/reconciliati
 const mockCommit = {
   id: 'c1',
   title: 'Implement authentication flow',
+  description: 'Add login and registration pages' as string | null,
+  chessCategory: 'strategic' as const,
+  effortSize: 'M' as const,
   priority: 1,
   reconciliationStatus: null as string | null,
   reconciliationNotes: null as string | null,
   carryForward: false,
+  carriedForwardFromId: null as string | null,
+  outcome: {
+    name: 'Launch SSO',
+    definingObjective: {
+      name: 'Platform Expansion',
+      rallyCry: { name: 'Revenue Growth' },
+    },
+  } as { name: string; definingObjective: { name: string; rallyCry: { name: string } } } | null,
 }
 
 describe('ReconciliationCard', () => {
-  it('renders status toggle buttons', () => {
+  it('renders status toggle buttons when no status is set', () => {
     render(<ReconciliationCard commit={mockCommit} />)
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Partial' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Not Done' })).toBeInTheDocument()
+  })
+
+  it('always shows status buttons even when a status is already selected', () => {
+    const withStatus = { ...mockCommit, reconciliationStatus: 'done' }
+    render(<ReconciliationCard commit={withStatus} />)
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Partial' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Not Done' })).toBeInTheDocument()
@@ -38,6 +57,28 @@ describe('ReconciliationCard', () => {
   it('renders priority badge', () => {
     render(<ReconciliationCard commit={mockCommit} />)
     expect(screen.getByText('P1')).toBeInTheDocument()
+  })
+
+  it('renders chess category badge', () => {
+    render(<ReconciliationCard commit={mockCommit} />)
+    expect(screen.getByText('Strategic')).toBeInTheDocument()
+  })
+
+  it('renders effort badge', () => {
+    render(<ReconciliationCard commit={mockCommit} />)
+    expect(screen.getByText('M')).toBeInTheDocument()
+  })
+
+  it('renders RCDO breadcrumb when outcome exists', () => {
+    render(<ReconciliationCard commit={mockCommit} />)
+    expect(screen.getByText('Revenue Growth')).toBeInTheDocument()
+    expect(screen.getByText('Platform Expansion')).toBeInTheDocument()
+    expect(screen.getByText('Launch SSO')).toBeInTheDocument()
+  })
+
+  it('renders description when present', () => {
+    render(<ReconciliationCard commit={mockCommit} />)
+    expect(screen.getByText('Add login and registration pages')).toBeInTheDocument()
   })
 
   it('shows notes field when status is selected', () => {

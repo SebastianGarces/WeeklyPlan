@@ -30,8 +30,14 @@ export function WeekCard({ week, isCurrentWeek }: WeekCardProps) {
   const router = useRouter();
 
   function handleClick() {
-    const route = statusRoutes[week.status] || "/history";
-    router.push(route);
+    if (week.status === "reconciled") {
+      // Navigate to detailed history view
+      router.push(`/history/${week.weekStartDate}`);
+    } else {
+      // Navigate to the appropriate page with week param
+      const route = statusRoutes[week.status] || "/history";
+      router.push(`${route}?week=${week.weekStartDate}`);
+    }
   }
 
   const statusVariant = isCurrentWeek

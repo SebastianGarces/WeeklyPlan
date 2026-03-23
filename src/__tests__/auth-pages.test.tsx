@@ -38,6 +38,6 @@ describe('RegisterForm', () => {
 
   it('renders submit button', () => {
     render(<RegisterForm />)
-    expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /initialize workspace/i })).toBeInTheDocument()
   })
 })

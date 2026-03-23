@@ -8,10 +8,10 @@ interface DashboardShellProps {
   children: React.ReactNode;
 }
 
-export function DashboardShell({ userRole, children }: DashboardShellProps) {
+export function DashboardShell({ userRole, userName, children }: DashboardShellProps) {
   return (
     <div className="flex h-screen">
-      <AppSidebar userRole={userRole} />
+      <AppSidebar userRole={userRole} userName={userName} />
       <main className="flex-1 overflow-y-auto px-10 py-8">{children}</main>
     </div>
   );

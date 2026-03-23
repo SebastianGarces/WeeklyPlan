@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // Mock auth
 vi.mock('@/lib/auth', () => ({
   auth: vi.fn(),
+  resolveSession: vi.fn(),
 }))
 
 // Mock db
@@ -18,10 +19,10 @@ vi.mock('@/lib/db', () => ({
 }))
 
 import { getRcdoHierarchy, searchRcdo } from '@/actions/rcdo'
-import { auth } from '@/lib/auth'
+import { resolveSession } from '@/lib/auth'
 import { db } from '@/lib/db'
 
-const mockAuth = vi.mocked(auth)
+const mockAuth = vi.mocked(resolveSession)
 const mockFindMany = vi.mocked(db.query.rallyCries.findMany)
 
 const mockHierarchy = [

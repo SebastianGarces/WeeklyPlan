@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/lib/auth";
+import { resolveSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export interface RcdoTree {
@@ -24,7 +24,7 @@ export interface RcdoSearchResult {
 }
 
 export async function getRcdoHierarchy(): Promise<RcdoTree[]> {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const rallyCries = await db.query.rallyCries.findMany({
@@ -59,7 +59,7 @@ export async function getRcdoHierarchy(): Promise<RcdoTree[]> {
 }
 
 export async function searchRcdo(query: string): Promise<RcdoSearchResult[]> {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const hierarchy = await getRcdoHierarchy();

@@ -6,23 +6,40 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { reconcileCommit } from "@/actions/weekly-commits";
 import { cn } from "@/lib/utils";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, ChevronRight } from "lucide-react";
 
 interface ReconciliationCardProps {
   commit: {
     id: string;
     title: string;
+    description?: string | null;
+    chessCategory?: string;
+    effortSize?: string;
     priority: number;
     reconciliationStatus: string | null;
     reconciliationNotes: string | null;
     carryForward: boolean;
+    carriedForwardFromId?: string | null;
+    outcome?: {
+      name: string;
+      definingObjective: {
+        name: string;
+        rallyCry: { name: string };
+      };
+    } | null;
   };
 }
 
 const statusConfig = {
-  done: { label: "Done", bg: "bg-status-reconciled-bg", border: "border-status-reconciled", text: "text-status-reconciled" },
-  partial: { label: "Partial", bg: "bg-status-draft-bg", border: "border-status-draft", text: "text-status-draft" },
-  not_done: { label: "Not Done", bg: "bg-status-carry-bg", border: "border-status-carry", text: "text-status-carry" },
+  done: { label: "Done", bg: "bg-status-reconciled-bg", border: "border-status-reconciled", text: "text-status-reconciled", activeBg: "bg-status-reconciled", activeText: "text-text-inverse" },
+  partial: { label: "Partial", bg: "bg-status-draft-bg", border: "border-status-draft", text: "text-status-draft", activeBg: "bg-status-draft", activeText: "text-text-inverse" },
+  not_done: { label: "Not Done", bg: "bg-status-carry-bg", border: "border-status-carry", text: "text-status-carry", activeBg: "bg-status-carry", activeText: "text-text-inverse" },
+};
+
+const categoryLabels: Record<string, string> = {
+  strategic: "Strategic",
+  operational: "Operational",
+  development: "Development",
 };
 
 export function ReconciliationCard({ commit }: ReconciliationCardProps) {
@@ -33,7 +50,7 @@ export function ReconciliationCard({ commit }: ReconciliationCardProps) {
 
   async function handleStatusChange(newStatus: "done" | "partial" | "not_done") {
     setStatus(newStatus);
-    const newCarry = newStatus === "not_done" ? carry : false;
+    const newCarry = newStatus === "not_done" || newStatus === "partial" ? carry : false;
     try {
       await reconcileCommit(commit.id, {
         reconciliationStatus: newStatus,
@@ -42,7 +59,6 @@ export function ReconciliationCard({ commit }: ReconciliationCardProps) {
       });
       router.refresh();
     } catch {
-      // Revert on error
       setStatus(commit.reconciliationStatus);
     }
   }
@@ -84,44 +100,64 @@ export function ReconciliationCard({ commit }: ReconciliationCardProps) {
         config ? `${config.bg} ${config.border}` : "border-border-default bg-bg-primary"
       )}
     >
-      <div className="flex items-center justify-between">
+      {/* Header row: Priority + Title + Chess Category + Effort */}
+      <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <Badge variant="priority">P{commit.priority}</Badge>
           <span className="text-sm font-semibold text-text-primary">{commit.title}</span>
         </div>
-        {status && config && (
-          <Badge variant={status === "done" ? "reconciled" : status === "not_done" ? "carry" : "draft"}>
-            {config.label}
-          </Badge>
-        )}
+        <div className="flex items-center gap-2">
+          {commit.chessCategory && (
+            <Badge variant={commit.chessCategory as "strategic" | "operational" | "development"}>
+              {categoryLabels[commit.chessCategory] || commit.chessCategory}
+            </Badge>
+          )}
+          {commit.effortSize && (
+            <Badge variant="effort">{commit.effortSize}</Badge>
+          )}
+        </div>
       </div>
 
-      {/* Status toggle */}
-      {!status && (
-        <div className="mt-3 flex gap-2">
-          <button
-            onClick={() => handleStatusChange("done")}
-            className="rounded-md border border-border-default px-3 py-1.5 text-sm text-text-primary hover:bg-status-reconciled-bg"
-            aria-label="Done"
-          >
-            Done
-          </button>
-          <button
-            onClick={() => handleStatusChange("partial")}
-            className="rounded-md border border-border-default px-3 py-1.5 text-sm text-text-primary hover:bg-status-draft-bg"
-            aria-label="Partial"
-          >
-            Partial
-          </button>
-          <button
-            onClick={() => handleStatusChange("not_done")}
-            className="rounded-md border border-border-default px-3 py-1.5 text-sm text-text-primary hover:bg-status-carry-bg"
-            aria-label="Not Done"
-          >
-            Not Done
-          </button>
+      {/* RCDO breadcrumb */}
+      {commit.outcome && (
+        <div className="mt-2 flex items-center gap-1 text-xs text-text-muted">
+          <span>{commit.outcome.definingObjective.rallyCry.name}</span>
+          <ChevronRight size={12} />
+          <span>{commit.outcome.definingObjective.name}</span>
+          <ChevronRight size={12} />
+          <span className="text-accent-primary">{commit.outcome.name}</span>
         </div>
       )}
+
+      {/* Description */}
+      {commit.description && (
+        <p className="mt-2 text-sm text-text-secondary line-clamp-2">
+          {commit.description}
+        </p>
+      )}
+
+      {/* Status toggle - ALWAYS visible */}
+      <div className="mt-3 flex gap-2">
+        {(["done", "partial", "not_done"] as const).map((s) => {
+          const cfg = statusConfig[s];
+          const isActive = status === s;
+          return (
+            <button
+              key={s}
+              onClick={() => handleStatusChange(s)}
+              className={cn(
+                "rounded-md border px-3 py-1.5 text-sm transition-colors",
+                isActive
+                  ? `${cfg.activeBg} ${cfg.activeText} border-transparent`
+                  : `border-border-default text-text-primary hover:${cfg.bg}`
+              )}
+              aria-label={cfg.label}
+            >
+              {cfg.label}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Notes */}
       {status && (

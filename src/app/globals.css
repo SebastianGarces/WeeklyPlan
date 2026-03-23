@@ -41,17 +41,16 @@
   --color-chess-operational: #F59E0B;
   --color-chess-development: #10B981;
 
-  /* Typography */
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* RCDO Distribution Colors */
+  --color-rcdo-1: #2563EB;
+  --color-rcdo-2: #10B981;
+  --color-rcdo-3: #F59E0B;
+  --color-rcdo-4: #8B5CF6;
+  --color-rcdo-5: #EC4899;
+  --color-rcdo-unaligned: #9CA3AF;
 
-  /* Spacing */
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 12px;
-  --spacing-lg: 16px;
-  --spacing-xl: 24px;
-  --spacing-2xl: 32px;
-  --spacing-3xl: 48px;
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Corner Radius */
   --radius-sm: 6px;
@@ -59,18 +58,16 @@
   --radius-lg: 12px;
 }
 
-/* ─── Base ─── */
+/* ─── Base (universal) ─── */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-html {
+/* ─── Standalone-only base styles ─── */
+:where(.wcm-standalone) {
   scroll-behavior: smooth;
-}
-
-body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: var(--font-sans);

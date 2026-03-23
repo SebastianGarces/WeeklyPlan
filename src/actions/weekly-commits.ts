@@ -1,6 +1,7 @@
 "use server";
 
-import { auth } from "@/lib/auth";
+import { resolveSession } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { weeklyCommits } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -37,7 +38,7 @@ async function getPlanForCommit(commitId: string) {
 }
 
 export async function createCommit(data: CreateCommitInput) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const plan = await db.query.weeklyPlans.findFirst({
@@ -66,11 +67,13 @@ export async function createCommit(data: CreateCommitInput) {
     })
     .returning();
 
+  revalidatePath("/commits");
+  revalidatePath("/plan");
   return result[0];
 }
 
 export async function updateCommit(commitId: string, data: UpdateCommitInput) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const commitWithPlan = await getPlanForCommit(commitId);
@@ -84,11 +87,13 @@ export async function updateCommit(commitId: string, data: UpdateCommitInput) {
     .where(eq(weeklyCommits.id, commitId))
     .returning();
 
+  revalidatePath("/commits");
+  revalidatePath("/plan");
   return updateResult[0];
 }
 
 export async function deleteCommit(commitId: string) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const commitWithPlan = await getPlanForCommit(commitId);
@@ -97,10 +102,12 @@ export async function deleteCommit(commitId: string) {
   if (commitWithPlan.weeklyPlan.status !== "draft") throw new Error("Can only delete commits in DRAFT state");
 
   await db.delete(weeklyCommits).where(eq(weeklyCommits.id, commitId));
+  revalidatePath("/commits");
+  revalidatePath("/plan");
 }
 
 export async function reorderCommits(planId: string, commitIds: string[]) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const plan = await db.query.weeklyPlans.findFirst({
@@ -117,10 +124,12 @@ export async function reorderCommits(planId: string, commitIds: string[]) {
       .set({ priority: i + 1, updatedAt: new Date() })
       .where(eq(weeklyCommits.id, commitIds[i]));
   }
+  revalidatePath("/commits");
+  revalidatePath("/plan");
 }
 
 export async function reconcileCommit(commitId: string, data: ReconcileCommitInput) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) throw new Error("Unauthorized");
 
   const commitWithPlan = await getPlanForCommit(commitId);
@@ -139,5 +148,6 @@ export async function reconcileCommit(commitId: string, data: ReconcileCommitInp
     .where(eq(weeklyCommits.id, commitId))
     .returning();
 
+  revalidatePath("/reconciliation");
   return reconcileResult[0];
 }

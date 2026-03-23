@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { resolveSession } from "@/lib/auth";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 export default async function DashboardLayout({
@@ -7,8 +7,13 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) redirect("/login");
+
+  // In remote mode, host provides the outer shell
+  if (process.env.INTEGRATION_MODE === "remote") {
+    return <>{children}</>;
+  }
 
   return (
     <DashboardShell

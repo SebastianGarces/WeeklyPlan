@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,8 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dropdown } from "@/components/ui/dropdown";
 import { Modal } from "@/components/ui/modal";
 import { RcdoSelector } from "./rcdo-selector";
+import { useToast } from "@/components/ui/toast";
 import { createCommit, updateCommit, deleteCommit } from "@/actions/weekly-commits";
-import { getRcdoHierarchy } from "@/actions/rcdo";
+import type { RcdoTree } from "@/actions/rcdo";
 import { ChevronRight, Trash2 } from "lucide-react";
 import type { CommitData } from "./commit-card";
 
@@ -17,6 +18,7 @@ interface CommitFormProps {
   planId: string;
   commit: CommitData | null;
   onClose: () => void;
+  rcdoHierarchy: RcdoTree[];
 }
 
 const categoryOptions = [
@@ -31,8 +33,9 @@ const effortOptions = [
   { value: "L", label: "Large (L)" },
 ];
 
-export function CommitForm({ planId, commit, onClose }: CommitFormProps) {
+export function CommitForm({ planId, commit, onClose, rcdoHierarchy }: CommitFormProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const isEdit = !!commit;
 
   const [title, setTitle] = useState(commit?.title || "");
@@ -50,14 +53,8 @@ export function CommitForm({ planId, commit, onClose }: CommitFormProps) {
       : null
   );
   const [showRcdo, setShowRcdo] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [hierarchy, setHierarchy] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-
-  useEffect(() => {
-    getRcdoHierarchy().then(setHierarchy).catch(() => {});
-  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -86,7 +83,7 @@ export function CommitForm({ planId, commit, onClose }: CommitFormProps) {
       router.refresh();
       onClose();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to save commit");
+      toast(err instanceof Error ? err.message : "Failed to save commit", "error");
     } finally {
       setLoading(false);
     }
@@ -100,7 +97,7 @@ export function CommitForm({ planId, commit, onClose }: CommitFormProps) {
       router.refresh();
       onClose();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete");
+      toast(err instanceof Error ? err.message : "Failed to delete", "error");
     } finally {
       setLoading(false);
     }
@@ -209,7 +206,7 @@ export function CommitForm({ planId, commit, onClose }: CommitFormProps) {
 
       <Modal isOpen={showRcdo} onClose={() => setShowRcdo(false)} className="max-w-md">
         <RcdoSelector
-          hierarchy={hierarchy}
+          hierarchy={rcdoHierarchy}
           selectedOutcomeId={outcomeId}
           onSelect={(id, path) => {
             setOutcomeId(id);

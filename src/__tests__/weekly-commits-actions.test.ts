@@ -1,8 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+vi.mock('next/cache', () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}))
+
 vi.mock('@/lib/auth', () => ({
   auth: vi.fn(),
+  resolveSession: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => ({
@@ -25,10 +31,10 @@ vi.mock('@/lib/db', () => ({
 }))
 
 import { createCommit, updateCommit, deleteCommit, reorderCommits, reconcileCommit } from '@/actions/weekly-commits'
-import { auth } from '@/lib/auth'
+import { resolveSession } from '@/lib/auth'
 import { db } from '@/lib/db'
 
-const mockAuth = vi.mocked(auth)
+const mockAuth = vi.mocked(resolveSession)
 const mockFindFirstCommit = vi.mocked(db.query.weeklyCommits.findFirst)
 const mockFindFirstPlan = vi.mocked(db.query.weeklyPlans.findFirst)
 

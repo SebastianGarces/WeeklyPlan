@@ -1,29 +1,56 @@
-import { auth } from "@/lib/auth";
+import type { Metadata } from "next";
+import { resolveSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getOrCreateWeeklyPlan } from "@/actions/weekly-plans";
-import { getCurrentWeekStart, formatWeekRange } from "@/lib/week";
-import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
+import { getOrCreateWeeklyPlan, getWeeklyPlan } from "@/actions/weekly-plans";
+import { getRcdoHierarchy } from "@/actions/rcdo";
+import { getCurrentWeekStart, formatWeekRange, isValidWeekStart } from "@/lib/week";
 import { CommitsPageClient } from "@/components/commits/commits-page-client";
 
-export default async function CommitsPage() {
-  const session = await auth();
+export const metadata: Metadata = { title: "Weekly Commits" };
+
+export default async function CommitsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ week?: string }>;
+}) {
+  const session = await resolveSession();
   if (!session?.user) redirect("/login");
 
-  const weekStart = getCurrentWeekStart();
-  const plan = await getOrCreateWeeklyPlan(weekStart);
+  const params = await searchParams;
+  const currentWeekStart = getCurrentWeekStart();
+  const weekStart =
+    params.week && isValidWeekStart(params.week)
+      ? params.week
+      : currentWeekStart;
 
-  const statusVariant = plan.status as "draft" | "locked" | "reconciling" | "reconciled";
+  const isCurrentWeek = weekStart === currentWeekStart;
+
+  // Auto-create for current week, read-only for other weeks
+  const [plan, rcdoHierarchy] = await Promise.all([
+    isCurrentWeek
+      ? getOrCreateWeeklyPlan(weekStart)
+      : getWeeklyPlan(weekStart),
+    getRcdoHierarchy(),
+  ]);
+
+  const statusVariant = plan
+    ? (plan.status as "draft" | "locked" | "reconciling" | "reconciled")
+    : "draft";
 
   return (
-    <div>
-      <PageHeader
-        title="Weekly Commits"
-        subtitle={formatWeekRange(weekStart)}
-        badge={<Badge variant={statusVariant}>{plan.status.toUpperCase()}</Badge>}
-      >
-        <CommitsPageClient plan={plan} />
-      </PageHeader>
-    </div>
+    <CommitsPageClient
+      plan={
+        plan || {
+          id: "",
+          status: "draft",
+          commits: [],
+        }
+      }
+      weekRange={formatWeekRange(weekStart)}
+      statusVariant={statusVariant}
+      weekStart={weekStart}
+      currentWeekStart={currentWeekStart}
+      rcdoHierarchy={rcdoHierarchy}
+    />
   );
 }

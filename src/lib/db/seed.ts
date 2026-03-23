@@ -29,6 +29,17 @@ async function seed() {
     })
     .returning();
 
+  // Admin user
+  await db
+    .insert(schema.users)
+    .values({
+      name: "Admin User",
+      email: "admin@example.com",
+      passwordHash,
+      role: "admin",
+    });
+  console.log("  ✓ Created admin user");
+
   const memberData = [
     { name: "Alex Johnson", email: "alex@example.com" },
     { name: "Sarah Miller", email: "sarah@example.com" },

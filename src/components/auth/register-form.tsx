@@ -32,9 +32,10 @@ export function RegisterForm() {
           Password
         </label>
         <Input id="password" name="password" type="password" required placeholder="••••••••" />
+        <p className="mt-1 text-xs text-text-muted">Minimum 8 characters with at least one number</p>
       </div>
       <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? "Creating account..." : "Create Account"}
+        {isPending ? "Initializing..." : "Initialize Workspace"}
       </Button>
     </form>
   );

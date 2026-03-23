@@ -17,16 +17,21 @@ vi.mock('@/actions/weekly-commits', () => ({
 }))
 
 import { CommitForm } from '@/components/commits/commit-form'
+import { ToastProvider } from '@/components/ui/toast'
+
+function renderWithProviders(ui: React.ReactElement) {
+  return render(<ToastProvider>{ui}</ToastProvider>)
+}
 
 describe('CommitForm', () => {
   it('renders all form fields', () => {
-    render(<CommitForm planId="p1" commit={null} onClose={() => {}} />)
+    renderWithProviders(<CommitForm planId="p1" commit={null} onClose={() => {}} rcdoHierarchy={[]} />)
     expect(screen.getByLabelText(/title/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/description/i)).toBeInTheDocument()
   })
 
   it('renders submit button for new commit', () => {
-    render(<CommitForm planId="p1" commit={null} onClose={() => {}} />)
+    renderWithProviders(<CommitForm planId="p1" commit={null} onClose={() => {}} rcdoHierarchy={[]} />)
     expect(screen.getByRole('button', { name: /add commit/i })).toBeInTheDocument()
   })
 
@@ -44,12 +49,12 @@ describe('CommitForm', () => {
       carriedForwardFromId: null,
       outcome: null,
     }
-    render(<CommitForm planId="p1" commit={existingCommit} onClose={() => {}} />)
+    renderWithProviders(<CommitForm planId="p1" commit={existingCommit} onClose={() => {}} rcdoHierarchy={[]} />)
     expect(screen.getByRole('button', { name: /update commit/i })).toBeInTheDocument()
   })
 
   it('shows RCDO link button', () => {
-    render(<CommitForm planId="p1" commit={null} onClose={() => {}} />)
+    renderWithProviders(<CommitForm planId="p1" commit={null} onClose={() => {}} rcdoHierarchy={[]} />)
     expect(screen.getByRole('button', { name: /link to rcdo/i })).toBeInTheDocument()
   })
 })

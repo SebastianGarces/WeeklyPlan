@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // Mock auth
 vi.mock('@/lib/auth', () => ({
   auth: vi.fn(),
+  resolveSession: vi.fn(),
 }))
 
 // Mock db
@@ -12,19 +13,25 @@ vi.mock('@/lib/db', () => ({
     query: {
       users: { findFirst: vi.fn(), findMany: vi.fn() },
       weeklyPlans: { findFirst: vi.fn(), findMany: vi.fn() },
+      rallyCries: { findMany: vi.fn() },
     },
   },
 }))
 
 import { getTeamDashboard, getTeamMemberDetail } from '@/actions/manager'
-import { auth } from '@/lib/auth'
+import { resolveSession } from '@/lib/auth'
 import { db } from '@/lib/db'
 
-const mockAuth = vi.mocked(auth)
+const mockAuth = vi.mocked(resolveSession)
 
 describe('Manager Server Actions', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // Default mock for rallyCries - used by getTeamDashboard's RCDO distribution
+    vi.mocked(db.query.rallyCries.findMany).mockResolvedValue([
+      { id: 'rc1', name: 'Revenue Growth', isActive: true, sortOrder: 1 },
+      { id: 'rc2', name: 'Operational Excellence', isActive: true, sortOrder: 2 },
+    ] as any)
   })
 
   describe('getTeamDashboard', () => {

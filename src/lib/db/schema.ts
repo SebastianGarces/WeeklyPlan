@@ -95,6 +95,7 @@ export const weeklyPlans = pgTable(
     status: weekStatusEnum("status").notNull().default("draft"),
     lockedAt: timestamp("locked_at"),
     reconciledAt: timestamp("reconciled_at"),
+    reflectionNotes: text("reflection_notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -127,6 +128,19 @@ export const weeklyCommits = pgTable("weekly_commits", {
   carriedForwardFromId: uuid("carried_forward_from_id").references(
     (): AnyPgColumn => weeklyCommits.id
   ),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const planComments = pgTable("plan_comments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  weeklyPlanId: uuid("weekly_plan_id")
+    .notNull()
+    .references(() => weeklyPlans.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -171,6 +185,18 @@ export const weeklyPlansRelations = relations(weeklyPlans, ({ one, many }) => ({
     references: [users.id],
   }),
   commits: many(weeklyCommits),
+  comments: many(planComments),
+}));
+
+export const planCommentsRelations = relations(planComments, ({ one }) => ({
+  weeklyPlan: one(weeklyPlans, {
+    fields: [planComments.weeklyPlanId],
+    references: [weeklyPlans.id],
+  }),
+  author: one(users, {
+    fields: [planComments.authorId],
+    references: [users.id],
+  }),
 }));
 
 export const weeklyCommitsRelations = relations(weeklyCommits, ({ one }) => ({

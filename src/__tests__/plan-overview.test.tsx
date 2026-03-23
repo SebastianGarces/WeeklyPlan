@@ -12,9 +12,12 @@ import { PlanCommitRow } from '@/components/plan/plan-commit-row'
 const mockCommit = {
   id: 'c1',
   title: 'Implement authentication flow',
+  description: null as string | null,
   priority: 1,
   effortSize: 'L' as const,
   chessCategory: 'strategic' as const,
+  carriedForwardFromId: null as string | null,
+  carriedForwardFrom: null as { weeklyPlan: { weekStartDate: string } } | null,
   outcome: {
     id: 'o1',
     name: 'Launch SSO by Q2',

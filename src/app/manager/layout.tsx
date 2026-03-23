@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { resolveSession } from "@/lib/auth";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 export default async function ManagerLayout({
@@ -7,9 +7,15 @@ export default async function ManagerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const session = await resolveSession();
   if (!session?.user) redirect("/login");
-  if ((session.user as { role: string }).role !== "manager") redirect("/commits");
+  const role = session.user.role;
+  if (role !== "manager" && role !== "admin") redirect("/commits");
+
+  // In remote mode, host provides the outer shell
+  if (process.env.INTEGRATION_MODE === "remote") {
+    return <>{children}</>;
+  }
 
   return (
     <DashboardShell
