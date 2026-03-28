@@ -2,9 +2,11 @@ package com.weeklycommit.controller;
 
 import com.weeklycommit.dto.request.UpdateReflectionRequest;
 import com.weeklycommit.dto.response.PersonalAnalyticsResponse;
+import com.weeklycommit.dto.response.WeekDiffResponse;
 import com.weeklycommit.entity.WeeklyPlan;
 import com.weeklycommit.security.UserPrincipal;
 import com.weeklycommit.service.PersonalAnalyticsService;
+import com.weeklycommit.service.WeekDiffService;
 import com.weeklycommit.service.WeeklyPlanService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class WeeklyPlanController {
 
     private final WeeklyPlanService weeklyPlanService;
     private final PersonalAnalyticsService personalAnalyticsService;
+    private final WeekDiffService weekDiffService;
 
     @PostMapping("/current")
     public WeeklyPlan getOrCreateWeeklyPlan(
@@ -92,5 +95,13 @@ public class WeeklyPlanController {
     public PersonalAnalyticsResponse getPersonalAnalytics(
             @AuthenticationPrincipal UserPrincipal principal) {
         return personalAnalyticsService.getPersonalAnalytics(principal.id());
+    }
+
+    @GetMapping("/diff")
+    public WeekDiffResponse getWeekDiff(
+            @RequestParam("weekA") String weekA,
+            @RequestParam("weekB") String weekB,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return weekDiffService.diff(principal.id(), LocalDate.parse(weekA), LocalDate.parse(weekB));
     }
 }
