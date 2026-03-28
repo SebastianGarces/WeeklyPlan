@@ -18,6 +18,7 @@ import type { RcdoHierarchy } from "@/lib/api/types";
 import { Plus, Lock, Sparkles } from "lucide-react";
 
 import { AiSuggestionsPanel } from "./ai-suggestions-panel";
+import { PlanHealthScore } from "./plan-health-score";
 
 const CommitForm = dynamic(() =>
   import("./commit-form").then((mod) => mod.CommitForm)
@@ -144,6 +145,12 @@ export function CommitsPageClient({
           isDraft={false}
           onEditCommit={handleEdit}
         />
+      )}
+
+      {isDraft && plan.commits.length > 0 && (
+        <div className="mt-6">
+          <PlanHealthScore planId={plan.id} />
+        </div>
       )}
 
       <Modal isOpen={showForm} onClose={handleClose}>
