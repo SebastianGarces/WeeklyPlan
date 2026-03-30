@@ -30,4 +30,11 @@ public class ManagerController {
             @AuthenticationPrincipal UserPrincipal principal) {
         return managerService.getTeamMemberDetail(principal.id(), userId);
     }
+
+    @GetMapping("/report")
+    public Map<String, Object> getWeeklyReport(
+            @RequestParam("weekStart") String weekStart,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return managerService.getWeeklyReport(principal.id(), LocalDate.parse(weekStart));
+    }
 }

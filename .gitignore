@@ -36,3 +36,8 @@ Thumbs.db
 # agents/skills (local tooling)
 .agents/
 skills-lock.json
+
+# Java / Maven
+backend/target/
+*.class
+*.war

@@ -1,0 +1,44 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_batch_fetch_size: 20
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 3
+
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-change-in-production-must-be-at-least-32-bytes}
+    expiration-ms: 86400000
+  report:
+    from-email: ${REPORT_FROM_EMAIL:noreply@weeklycommit.app}
+    enabled: ${REPORT_EMAIL_ENABLED:false}
+  ai:
+    openrouter-api-key: ${OPENROUTER_API_KEY:}
+    openrouter-base-url: https://openrouter.ai/api/v1
+    model: anthropic/claude-sonnet-4
+    max-tokens: 1024
+    enabled: true

@@ -22,8 +22,8 @@ export function CompletionTrend({ history }: CompletionTrendProps) {
     if (data.length === 0) return [];
     return data.map((entry, i) => ({
       x: PADDING.left + (data.length === 1 ? chartWidth / 2 : (i / (data.length - 1)) * chartWidth),
-      y: PADDING.top + chartHeight - (entry.completionPercentage / 100) * chartHeight,
-      value: entry.completionPercentage,
+      y: PADDING.top + chartHeight - (entry.completionPct / 100) * chartHeight,
+      value: entry.completionPct,
       label: formatWeekLabel(entry.weekStartDate),
     }));
   }, [data, chartWidth, chartHeight]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { fetchDiffAction } from "@/actions/plans";
 import { WeekCard } from "@/components/history/week-card";
 import { WeekDiffView } from "@/components/history/week-diff-view";
@@ -61,9 +61,11 @@ export function HistoryPageClient({ weeks, currentWeek }: HistoryPageClientProps
   }, []);
 
   // Trigger diff when 2 weeks are selected
-  if (selectedWeeks.length === 2 && !diff && !loading) {
-    loadDiff(selectedWeeks[0], selectedWeeks[1]);
-  }
+  useEffect(() => {
+    if (selectedWeeks.length === 2 && !diff && !loading) {
+      loadDiff(selectedWeeks[0], selectedWeeks[1]);
+    }
+  }, [selectedWeeks, diff, loading, loadDiff]);
 
   const handleCloseDiff = useCallback(() => {
     setDiff(null);

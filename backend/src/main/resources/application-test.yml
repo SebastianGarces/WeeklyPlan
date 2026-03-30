@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  mail:
+    host: localhost
+    port: 2525
+
+  flyway:
+    enabled: false
+
+server:
+  port: 0
+
+app:
+  jwt:
+    secret: test-secret-key-that-is-long-enough-for-hmac-sha256-signing
+    expiration-ms: 86400000
+  report:
+    enabled: false
+    from-email: test@weeklycommit.app
+  ai:
+    enabled: false
+    openrouter-api-key: test-key
+    openrouter-base-url: http://localhost:9999
+    model: test-model
+    max-tokens: 100

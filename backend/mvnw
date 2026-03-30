@@ -1,0 +1,54 @@
+#!/bin/sh
+# Maven Wrapper script
+
+set -e
+
+# Resolve project directory
+PRG="$0"
+while [ -h "$PRG" ]; do
+    ls=$(ls -ld "$PRG")
+    link=$(expr "$ls" : '.*-> \(.*\)$')
+    if expr "$link" : '/.*' > /dev/null; then
+        PRG="$link"
+    else
+        PRG=$(dirname "$PRG")/"$link"
+    fi
+done
+SAVED="$(pwd)"
+cd "$(dirname "$PRG")/" >/dev/null
+APP_HOME="$(pwd -P)"
+cd "$SAVED" >/dev/null
+
+WRAPPER_JAR="$APP_HOME/.mvn/wrapper/maven-wrapper.jar"
+
+# Auto-detect JAVA_HOME on macOS if not set
+if [ -z "$JAVA_HOME" ]; then
+    if [ -d "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home" ]; then
+        JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+    elif command -v /usr/libexec/java_home >/dev/null 2>&1; then
+        JAVA_HOME="$(/usr/libexec/java_home -v 21 2>/dev/null)" || true
+    fi
+fi
+
+if [ -n "$JAVA_HOME" ]; then
+    JAVACMD="$JAVA_HOME/bin/java"
+else
+    JAVACMD="$(command -v java)" || true
+fi
+
+if [ -z "$JAVACMD" ] || [ ! -x "$JAVACMD" ]; then
+    echo "Error: JAVA_HOME is not set and java is not in PATH." >&2
+    echo "Install Java 21: brew install openjdk@21" >&2
+    exit 1
+fi
+
+if [ ! -f "$WRAPPER_JAR" ]; then
+    echo "Error: Maven wrapper jar not found at $WRAPPER_JAR" >&2
+    exit 1
+fi
+
+exec "$JAVACMD" \
+    $MAVEN_OPTS \
+    -Dmaven.multiModuleProjectDirectory="$APP_HOME" \
+    -classpath "$WRAPPER_JAR" \
+    org.apache.maven.wrapper.MavenWrapperMain "$@"

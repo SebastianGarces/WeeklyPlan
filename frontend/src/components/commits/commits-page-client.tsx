@@ -133,6 +133,16 @@ export function CommitsPageClient({
         </div>
       )}
 
+      {isDraft && plan.commits.length > 0 && !canLock && (
+        <div className="mb-4 flex items-center gap-2 rounded-md bg-status-draft-bg px-4 py-3 text-sm text-status-draft">
+          <Lock size={14} className="shrink-0" />
+          <span>
+            <strong>{plan.commits.filter((c) => !c.outcome).length} commit{plan.commits.filter((c) => !c.outcome).length > 1 ? "s" : ""}</strong>{" "}
+            missing RCDO links — assign an outcome to each commit before locking.
+          </span>
+        </div>
+      )}
+
       {isDraft ? (
         <DraggableCommitList
           commits={plan.commits}

@@ -43,7 +43,7 @@ export function TopOutcomes({ outcomes }: TopOutcomesProps) {
                   {outcome.outcomeName}
                 </p>
                 <p className="text-xs text-text-muted truncate">
-                  {outcome.rallyCryName} &rsaquo; {outcome.definingObjectiveName}
+                  Outcome #{i + 1}
                 </p>
               </div>
               <span className="flex-shrink-0 rounded-full bg-bg-surface px-2.5 py-0.5 text-xs font-semibold text-text-secondary">

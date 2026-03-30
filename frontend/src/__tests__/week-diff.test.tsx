@@ -16,24 +16,23 @@ import { fetchDiffAction } from "@/actions/plans";
 import type { WeekDiff, PlanSummary } from "@/lib/api/types";
 
 const mockDiff: WeekDiff = {
-  weekA: { weekStartDate: "2026-03-09", status: "reconciled", commitCount: 4, completionPercentage: 75, alignmentPercentage: 100 },
-  weekB: { weekStartDate: "2026-03-16", status: "reconciled", commitCount: 5, completionPercentage: 80, alignmentPercentage: 100 },
+  weekA: { weekStartDate: "2026-03-09", status: "reconciled", commitCount: 4 },
+  weekB: { weekStartDate: "2026-03-16", status: "reconciled", commitCount: 5 },
   added: [
-    { id: "c1", title: "New feature X", chessCategory: "strategic", effortSize: "L", outcomeId: "o1", outcomeName: "Launch SSO" },
+    { id: "c1", title: "New feature X", chessCategory: "strategic", effortSize: "L", reconciliationStatus: null },
   ],
   removed: [
-    { id: "c2", title: "Old task Y", chessCategory: "operational", effortSize: "S", outcomeId: "o2", outcomeName: "Reduce Latency" },
+    { id: "c2", title: "Old task Y", chessCategory: "operational", effortSize: "S", reconciliationStatus: "done" },
   ],
   carriedForward: [
-    { id: "c3", title: "Carried task Z", chessCategory: "development", effortSize: "M", outcomeId: "o3", outcomeName: "Onboard Clients" },
+    { id: "c3", title: "Carried task Z", chessCategory: "development", effortSize: "M", reconciliationStatus: "not_done" },
   ],
   unchanged: [
-    { id: "c4", title: "Stable task W", chessCategory: "operational", effortSize: "M", outcomeId: null, outcomeName: null },
+    { id: "c4", title: "Stable task W", chessCategory: "operational", effortSize: "M", reconciliationStatus: "done" },
   ],
   metrics: {
-    commitCount: { weekA: 4, weekB: 5, delta: 1 },
-    completionPercentage: { weekA: 75, weekB: 80, delta: 5 },
-    alignmentPercentage: { weekA: 100, weekB: 100, delta: 0 },
+    weekA: { completionPct: 75, alignmentPct: 100, effortBreakdown: { small: 1, medium: 2, large: 1 } },
+    weekB: { completionPct: 80, alignmentPct: 100, effortBreakdown: { small: 1, medium: 2, large: 2 } },
   },
 };
 
@@ -46,9 +45,9 @@ const mockWeeks: PlanSummary[] = [
 describe("WeekDiffView", () => {
   it("renders metrics comparison cards", () => {
     render(<WeekDiffView diff={mockDiff} onClose={() => {}} />);
-    expect(screen.getByText(/commits/i)).toBeInTheDocument();
-    expect(screen.getByText(/completion/i)).toBeInTheDocument();
-    expect(screen.getByText(/alignment/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/commits/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/completion/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/alignment/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders added commits section with green styling", () => {

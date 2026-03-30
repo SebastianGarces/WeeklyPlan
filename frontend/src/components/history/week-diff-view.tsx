@@ -12,23 +12,69 @@ interface WeekDiffViewProps {
   onClose: () => void;
 }
 
+const categoryLabels: Record<string, string> = {
+  strategic: "Strategic",
+  operational: "Operational",
+  development: "Development",
+};
+
+const statusLabels: Record<string, { label: string; variant: "reconciled" | "draft" | "carry" }> = {
+  done: { label: "Done", variant: "reconciled" },
+  partial: { label: "Partial", variant: "draft" },
+  not_done: { label: "Not Done", variant: "carry" },
+};
+
 interface DiffSectionConfig {
   key: string;
   label: string;
+  description: string;
   icon: typeof Plus;
-  borderColor: string;
-  iconColor: string;
-  bgColor: string;
+  accentColor: string;
+  iconBg: string;
   items: DiffCommit[];
 }
 
 export function WeekDiffView({ diff, onClose }: WeekDiffViewProps) {
   const sections: DiffSectionConfig[] = [
-    { key: "added", label: "Added", icon: Plus, borderColor: "border-l-status-reconciled", iconColor: "text-status-reconciled", bgColor: "bg-status-reconciled-bg", items: diff.added },
-    { key: "removed", label: "Removed", icon: Minus, borderColor: "border-l-status-carry", iconColor: "text-status-carry", bgColor: "bg-status-carry-bg", items: diff.removed },
-    { key: "carried", label: "Carried Forward", icon: ArrowRight, borderColor: "border-l-status-draft", iconColor: "text-status-draft", bgColor: "bg-status-draft-bg", items: diff.carriedForward },
-    { key: "unchanged", label: "Unchanged", icon: Equal, borderColor: "border-l-border-strong", iconColor: "text-text-muted", bgColor: "bg-bg-surface", items: diff.unchanged },
+    {
+      key: "added",
+      label: "Added",
+      description: "Commits that appear in the later week but not in the earlier one — new work that was taken on.",
+      icon: Plus,
+      accentColor: "text-status-reconciled",
+      iconBg: "bg-status-reconciled/10",
+      items: diff.added,
+    },
+    {
+      key: "removed",
+      label: "Removed",
+      description: "Commits from the earlier week that were dropped and don't appear in the later one.",
+      icon: Minus,
+      accentColor: "text-status-carry",
+      iconBg: "bg-status-carry/10",
+      items: diff.removed,
+    },
+    {
+      key: "carried",
+      label: "Carried Forward",
+      description: "Incomplete commits from the earlier week that were carried into the later one.",
+      icon: ArrowRight,
+      accentColor: "text-status-draft",
+      iconBg: "bg-status-draft/10",
+      items: diff.carriedForward,
+    },
+    {
+      key: "unchanged",
+      label: "Unchanged",
+      description: "Commits that appear in both weeks with the same title — ongoing or recurring work.",
+      icon: Equal,
+      accentColor: "text-text-muted",
+      iconBg: "bg-bg-surface",
+      items: diff.unchanged,
+    },
   ];
+
+  const activeSections = sections.filter((s) => s.items.length > 0);
 
   return (
     <AnimatePresence>
@@ -57,83 +103,104 @@ export function WeekDiffView({ diff, onClose }: WeekDiffViewProps) {
         </div>
 
         {/* Metrics Comparison */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-3 gap-4 mb-8">
           <MetricCard
             label="Commits"
-            weekA={diff.metrics.commitCount.weekA}
-            weekB={diff.metrics.commitCount.weekB}
-            delta={diff.metrics.commitCount.delta}
+            weekA={diff.weekA.commitCount}
+            weekB={diff.weekB.commitCount}
+            delta={diff.weekB.commitCount - diff.weekA.commitCount}
           />
           <MetricCard
             label="Completion"
-            weekA={diff.metrics.completionPercentage.weekA}
-            weekB={diff.metrics.completionPercentage.weekB}
-            delta={diff.metrics.completionPercentage.delta}
+            weekA={diff.metrics.weekA.completionPct}
+            weekB={diff.metrics.weekB.completionPct}
+            delta={diff.metrics.weekB.completionPct - diff.metrics.weekA.completionPct}
             suffix="%"
           />
           <MetricCard
             label="Alignment"
-            weekA={diff.metrics.alignmentPercentage.weekA}
-            weekB={diff.metrics.alignmentPercentage.weekB}
-            delta={diff.metrics.alignmentPercentage.delta}
+            weekA={diff.metrics.weekA.alignmentPct}
+            weekB={diff.metrics.weekB.alignmentPct}
+            delta={diff.metrics.weekB.alignmentPct - diff.metrics.weekA.alignmentPct}
             suffix="%"
           />
         </div>
 
         {/* Diff Sections */}
-        <div className="space-y-6">
-          {sections.map((section) =>
-            section.items.length > 0 ? (
-              <motion.div
-                key={section.key}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <section.icon size={16} className={section.iconColor} />
-                  <h3 className="text-sm font-semibold text-text-primary">{section.label}</h3>
-                  <span className="rounded-full bg-bg-surface px-2 py-0.5 text-xs font-medium text-text-secondary">
-                    {section.items.length}
-                  </span>
+        <div className="space-y-8">
+          {activeSections.map((section, sectionIdx) => (
+            <motion.div
+              key={section.key}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, delay: sectionIdx * 0.06 }}
+            >
+              {/* Section header */}
+              <div className="flex items-start gap-3 mb-3">
+                <span className={cn("mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md", section.iconBg)}>
+                  <section.icon size={13} className={section.accentColor} strokeWidth={2.5} />
+                </span>
+                <div>
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="text-sm font-semibold text-text-primary">{section.label}</h3>
+                    <span className="text-xs text-text-muted">{section.items.length}</span>
+                  </div>
+                  <p className="text-xs text-text-muted mt-0.5">{section.description}</p>
                 </div>
-                <div className="space-y-2">
-                  {section.items.map((commit, i) => (
-                    <motion.div
-                      key={commit.id}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.15, delay: i * 0.03 }}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg border border-l-4 p-3",
-                        section.borderColor,
-                        section.bgColor
-                      )}
-                    >
-                      <div className="flex-1 min-w-0">
+              </div>
+
+              {/* Commit cards — matches CommitCard / WeekDetailCard styling */}
+              <div className="space-y-2">
+                {section.items.map((commit, i) => (
+                  <motion.div
+                    key={commit.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.15, delay: sectionIdx * 0.06 + i * 0.03 }}
+                    className="rounded-lg border border-border-default bg-bg-primary p-4 transition-colors hover:border-border-strong"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        {/* Diff type indicator dot */}
+                        <span className={cn("h-2 w-2 flex-shrink-0 rounded-full", getDotColor(section.key))} />
                         <p className="text-sm font-medium text-text-primary truncate">
                           {commit.title}
                         </p>
-                        {commit.outcomeName && (
-                          <p className="text-xs text-text-muted truncate mt-0.5">
-                            {commit.outcomeName}
-                          </p>
-                        )}
                       </div>
-                      <Badge variant={commit.chessCategory as "strategic" | "operational" | "development"}>
-                        {commit.chessCategory}
-                      </Badge>
-                      <Badge variant="effort">{commit.effortSize}</Badge>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            ) : null
-          )}
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        {commit.reconciliationStatus && statusLabels[commit.reconciliationStatus] && (
+                          <Badge variant={statusLabels[commit.reconciliationStatus].variant}>
+                            {statusLabels[commit.reconciliationStatus].label}
+                          </Badge>
+                        )}
+                        <Badge variant={commit.chessCategory as "strategic" | "operational" | "development"}>
+                          {categoryLabels[commit.chessCategory] || commit.chessCategory}
+                        </Badge>
+                        <Badge variant="effort">{commit.effortSize}</Badge>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
         </div>
       </motion.div>
     </AnimatePresence>
   );
+}
+
+function getDotColor(sectionKey: string): string {
+  switch (sectionKey) {
+    case "added":
+      return "bg-status-reconciled";
+    case "removed":
+      return "bg-status-carry";
+    case "carried":
+      return "bg-status-draft";
+    default:
+      return "bg-border-strong";
+  }
 }
 
 function MetricCard({

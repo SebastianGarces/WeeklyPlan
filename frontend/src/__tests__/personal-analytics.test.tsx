@@ -14,21 +14,21 @@ import { WeeklyTrendGrid } from "@/components/analytics/weekly-trend-grid";
 import type { WeeklyHistoryEntry, TopOutcome, FocusTrendEntry } from "@/lib/api/types";
 
 const mockHistory: WeeklyHistoryEntry[] = [
-  { weekStartDate: "2026-03-23", commitCount: 5, completionPercentage: 80, alignmentPercentage: 100, status: "reconciled" },
-  { weekStartDate: "2026-03-16", commitCount: 4, completionPercentage: 75, alignmentPercentage: 100, status: "reconciled" },
-  { weekStartDate: "2026-03-09", commitCount: 3, completionPercentage: 67, alignmentPercentage: 67, status: "reconciled" },
+  { weekStartDate: "2026-03-23", commitCount: 5, completionPct: 80, alignmentPct: 100, carryForwardCount: 0, focusDistribution: { strategic: 2, operational: 2, development: 1 } },
+  { weekStartDate: "2026-03-16", commitCount: 4, completionPct: 75, alignmentPct: 100, carryForwardCount: 1, focusDistribution: { strategic: 1, operational: 2, development: 1 } },
+  { weekStartDate: "2026-03-09", commitCount: 3, completionPct: 67, alignmentPct: 67, carryForwardCount: 0, focusDistribution: { strategic: 0, operational: 2, development: 1 } },
 ];
 
 const mockTopOutcomes: TopOutcome[] = [
-  { outcomeId: "o1", outcomeName: "Launch SSO", definingObjectiveName: "Platform Expansion", rallyCryName: "Revenue Growth", count: 8 },
-  { outcomeId: "o2", outcomeName: "Onboard Clients", definingObjectiveName: "New Market", rallyCryName: "Revenue Growth", count: 5 },
-  { outcomeId: "o3", outcomeName: "Reduce Latency", definingObjectiveName: "Performance", rallyCryName: "Operational Excellence", count: 3 },
+  { outcomeId: "o1", outcomeName: "Launch SSO", count: 8 },
+  { outcomeId: "o2", outcomeName: "Onboard Clients", count: 5 },
+  { outcomeId: "o3", outcomeName: "Reduce Latency", count: 3 },
 ];
 
 const mockFocusTrend: FocusTrendEntry[] = [
-  { weekStartDate: "2026-03-23", strategic: 2, operational: 2, development: 1 },
-  { weekStartDate: "2026-03-16", strategic: 1, operational: 2, development: 1 },
-  { weekStartDate: "2026-03-09", strategic: 0, operational: 2, development: 1 },
+  { weekStartDate: "2026-03-23", strategicPct: 40, operationalPct: 40, developmentPct: 20 },
+  { weekStartDate: "2026-03-16", strategicPct: 25, operationalPct: 50, developmentPct: 25 },
+  { weekStartDate: "2026-03-09", strategicPct: 0, operationalPct: 67, developmentPct: 33 },
 ];
 
 describe("PersonalStatsBar", () => {
@@ -97,11 +97,12 @@ describe("TopOutcomes", () => {
     expect(screen.getByText("Reduce Latency")).toBeInTheDocument();
   });
 
-  it("renders breadcrumb paths", () => {
+  it("renders numbered list", () => {
     render(<TopOutcomes outcomes={mockTopOutcomes} />);
-    // Breadcrumb format: "Rally Cry > Defining Objective"
-    expect(screen.getAllByText(/Revenue Growth/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Operational Excellence/)).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+    // "3" appears both as rank and count badge, so just check it exists
+    expect(screen.getAllByText("3").length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders count badges", () => {

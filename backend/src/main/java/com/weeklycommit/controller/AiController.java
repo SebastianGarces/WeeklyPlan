@@ -15,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -53,5 +54,12 @@ public class AiController {
             @Valid @RequestBody PlanHealthScoreRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         return aiHealthScoreService.scorePlan(request.planId(), principal.id());
+    }
+
+    @GetMapping("/report-summary")
+    public Map<String, Object> getReportSummary(
+            @RequestParam("weekStart") String weekStart,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return aiInsightsService.getReportSummary(principal.id(), LocalDate.parse(weekStart));
     }
 }

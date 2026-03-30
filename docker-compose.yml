@@ -15,5 +15,20 @@ services:
       timeout: 5s
       retries: 5
 
+  # wcm-frontend: (uncomment for remote/Docker deployment)
+  #   build:
+  #     context: ./frontend
+  #     args:
+  #       INTEGRATION_MODE: remote
+  #       API_URL: http://backend:8080
+  #   ports:
+  #     - "3200:3200"
+  #   environment:
+  #     - INTEGRATION_MODE=remote
+  #     - PA_HOST_ORIGIN=http://localhost:4000
+  #     - API_URL=http://backend:8080
+  #   depends_on:
+  #     - db
+
 volumes:
   postgres_data:

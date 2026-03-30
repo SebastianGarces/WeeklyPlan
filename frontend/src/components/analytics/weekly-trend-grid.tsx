@@ -44,9 +44,7 @@ export function WeeklyTrendGrid({ history }: WeeklyTrendGridProps) {
               transition={{ duration: 0.2, delay: 0.1 + i * 0.03 }}
               className={cn(
                 "rounded-lg border p-3 transition-colors",
-                week.status === "reconciled"
-                  ? getCompletionTint(week.completionPercentage)
-                  : "bg-bg-surface border-border-default"
+                getCompletionTint(week.completionPct)
               )}
             >
               <p className="text-xs font-semibold text-text-primary">
@@ -59,20 +57,20 @@ export function WeeklyTrendGrid({ history }: WeeklyTrendGridProps) {
                 <span
                   className={cn(
                     "text-lg font-bold",
-                    week.completionPercentage >= 80
+                    week.completionPct >= 80
                       ? "text-status-reconciled"
-                      : week.completionPercentage >= 50
+                      : week.completionPct >= 50
                       ? "text-status-draft"
                       : "text-status-carry"
                   )}
                 >
-                  {week.completionPercentage}%
+                  {week.completionPct}%
                 </span>
                 <span className="text-[10px] text-text-muted">done</span>
               </div>
               <div className="mt-1 flex items-baseline gap-1">
                 <span className="text-xs font-medium text-text-secondary">
-                  {week.alignmentPercentage}%
+                  {week.alignmentPct}%
                 </span>
                 <span className="text-[10px] text-text-muted">aligned</span>
               </div>

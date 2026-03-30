@@ -168,24 +168,27 @@ export interface PlanHealthScore {
 export interface WeeklyHistoryEntry {
   weekStartDate: string;
   commitCount: number;
-  completionPercentage: number;
-  alignmentPercentage: number;
-  status: string;
+  completionPct: number;
+  alignmentPct: number;
+  carryForwardCount: number;
+  focusDistribution: {
+    strategic: number;
+    operational: number;
+    development: number;
+  };
 }
 
 export interface TopOutcome {
   outcomeId: string;
   outcomeName: string;
-  definingObjectiveName: string;
-  rallyCryName: string;
   count: number;
 }
 
 export interface FocusTrendEntry {
   weekStartDate: string;
-  strategic: number;
-  operational: number;
-  development: number;
+  strategicPct: number;
+  operationalPct: number;
+  developmentPct: number;
 }
 
 export interface PersonalAnalytics {
@@ -205,22 +208,24 @@ export interface DiffCommit {
   title: string;
   chessCategory: string;
   effortSize: string;
-  outcomeId: string | null;
-  outcomeName: string | null;
+  reconciliationStatus: string | null;
 }
 
 export interface WeekSummary {
   weekStartDate: string;
   status: string;
   commitCount: number;
-  completionPercentage: number;
-  alignmentPercentage: number;
 }
 
-export interface MetricsComparison {
-  commitCount: { weekA: number; weekB: number; delta: number };
-  completionPercentage: { weekA: number; weekB: number; delta: number };
-  alignmentPercentage: { weekA: number; weekB: number; delta: number };
+export interface DiffWeekMetrics {
+  completionPct: number;
+  alignmentPct: number;
+  effortBreakdown: { small: number; medium: number; large: number };
+}
+
+export interface DiffMetrics {
+  weekA: DiffWeekMetrics;
+  weekB: DiffWeekMetrics;
 }
 
 export interface WeekDiff {
@@ -230,5 +235,85 @@ export interface WeekDiff {
   removed: DiffCommit[];
   carriedForward: DiffCommit[];
   unchanged: DiffCommit[];
-  metrics: MetricsComparison;
+  metrics: DiffMetrics;
+}
+
+// ─── Weekly Team Report ───
+
+export interface ReportMemberCommit {
+  id: string;
+  title: string;
+  description: string | null;
+  chessCategory: string;
+  effortSize: string;
+  priority: number;
+  reconciliationStatus: string | null;
+  reconciliationNotes: string | null;
+  carryForward: boolean;
+  carryForwardCount: number;
+  outcome: {
+    id: string;
+    name: string;
+    definingObjective?: {
+      id: string;
+      name: string;
+      rallyCry?: { id: string; name: string };
+    };
+  } | null;
+}
+
+export interface ReportMember {
+  userId: string;
+  name: string;
+  role: string;
+  status: string;
+  commitCount: number;
+  alignmentPercentage: number;
+  completionPercentage: number;
+  commits: ReportMemberCommit[];
+}
+
+export interface ReportFocusDistribution {
+  strategic: { count: number; percentage: number };
+  operational: { count: number; percentage: number };
+  development: { count: number; percentage: number };
+}
+
+export interface WeeklyTeamReport {
+  weekStartDate: string;
+  totalCommits: number;
+  rcdoAlignedPercentage: number;
+  completedPercentage: number;
+  carryForwardCount: number;
+  capacityPoints: number;
+  pendingReviewCount: number;
+  trends: {
+    totalCommits: number;
+    rcdoAligned: number;
+    completed: number;
+    carryForward: number;
+  };
+  members: ReportMember[];
+  rcdoDistribution: {
+    rallyCries: {
+      id: string;
+      name: string;
+      commitCount: number;
+      percentage: number;
+      members: { userId: string; name: string; count: number }[];
+    }[];
+    unalignedCount: number;
+  };
+  chronicCarryForwards: {
+    commitTitle: string;
+    memberName: string;
+    carryCount: number;
+    outcomeId?: string;
+    outcomeName?: string;
+  }[];
+  focusDistribution: ReportFocusDistribution;
+}
+
+export interface ReportSubscription {
+  subscribed: boolean;
 }

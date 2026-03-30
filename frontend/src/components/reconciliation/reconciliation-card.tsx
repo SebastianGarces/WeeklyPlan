@@ -159,7 +159,7 @@ export function ReconciliationCard({
     >
       <div className="grid grid-cols-1 md:grid-cols-2">
         {/* ── Left: Planned (read-only snapshot) ── */}
-        <div className="p-5">
+        <div className="p-5 md:border-r md:border-border-default">
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-wider text-text-muted">
             Planned
           </span>
@@ -215,9 +215,6 @@ export function ReconciliationCard({
             </div>
           )}
         </div>
-
-        {/* ── Vertical Divider (visible md+) ── */}
-        <div className="hidden md:block border-l border-border-default" />
 
         {/* ── Right: Actual (interactive) ── */}
         <div className="border-t border-border-default p-5 md:border-t-0">

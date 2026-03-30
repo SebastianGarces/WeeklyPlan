@@ -11,6 +11,7 @@ import {
   BarChart3,
   Users,
   Settings,
+  FileText,
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ const planningItems: NavItem[] = [
 
 const managementItems: NavItem[] = [
   { label: "Team Dashboard", href: "/manager", icon: <Users size={18} /> },
+  { label: "Weekly Report", href: "/manager/report", icon: <FileText size={18} /> },
   { label: "RCDO Management", href: "/manager/rcdo", icon: <Settings size={18} /> },
 ];
 

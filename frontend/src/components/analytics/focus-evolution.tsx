@@ -41,12 +41,12 @@ export function FocusEvolution({ trend }: FocusEvolutionProps) {
       ) : (
         <div className="flex items-end gap-2" style={{ height: 160 }}>
           {data.map((entry, i) => {
-            const total = entry.strategic + entry.operational + entry.development;
+            const total = entry.strategicPct + entry.operationalPct + entry.developmentPct;
             if (total === 0) return null;
 
-            const strategicPct = (entry.strategic / total) * 100;
-            const operationalPct = (entry.operational / total) * 100;
-            const developmentPct = (entry.development / total) * 100;
+            const strategicPct = entry.strategicPct;
+            const operationalPct = entry.operationalPct;
+            const developmentPct = entry.developmentPct;
 
             return (
               <motion.div

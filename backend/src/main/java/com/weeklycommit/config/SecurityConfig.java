@@ -56,7 +56,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/outcomes/**").hasAnyAuthority("admin", "manager")
                 .requestMatchers("/api/admin/**").hasAuthority("admin")
                 .requestMatchers("/api/manager/**").hasAnyAuthority("manager", "admin")
-                .requestMatchers("/api/ai/manager-insights", "/api/ai/member-insights").hasAnyAuthority("manager", "admin")
+                .requestMatchers("/api/ai/manager-insights", "/api/ai/member-insights", "/api/ai/report-summary").hasAnyAuthority("manager", "admin")
+                .requestMatchers("/api/reports/**").hasAnyAuthority("manager", "admin")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

@@ -27,19 +27,17 @@ export function SortableCommitCard({ commit, onEdit }: SortableCommitCardProps) 
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="flex items-stretch gap-0">
+    <div ref={setNodeRef} style={style} className="relative group">
       <button
         type="button"
-        className="flex shrink-0 cursor-grab items-center rounded-l-lg border border-r-0 border-border-default bg-bg-secondary px-2 text-text-muted transition-colors hover:bg-bg-tertiary hover:text-text-secondary active:cursor-grabbing"
+        className="absolute left-0.5 top-1/2 -translate-y-1/2 z-10 flex cursor-grab items-center rounded p-1 text-text-muted/0 transition-all group-hover:text-text-muted hover:!text-text-secondary active:cursor-grabbing"
         aria-label="Drag to reorder"
         {...attributes}
         {...listeners}
       >
-        <GripVertical size={16} />
+        <GripVertical size={14} />
       </button>
-      <div className="min-w-0 flex-1">
-        <CommitCard commit={commit} isDraft={true} onEdit={onEdit} />
-      </div>
+      <CommitCard commit={commit} isDraft={true} onEdit={onEdit} />
     </div>
   );
 }

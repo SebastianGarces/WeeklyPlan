@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import {
   DndContext,
   closestCenter,
@@ -34,6 +34,24 @@ export function DraggableCommitList({
 }: DraggableCommitListProps) {
   const [items, setItems] = useState(initialCommits);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const pendingReorderRef = useRef<string[] | null>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  // Sync local state when server data changes (e.g. after adding a commit)
+  useEffect(() => {
+    setItems(initialCommits);
+  }, [initialCommits]);
+
+  // Fire server action after state settles to avoid setState-during-render
+  useEffect(() => {
+    if (pendingReorderRef.current) {
+      const commitIds = pendingReorderRef.current;
+      pendingReorderRef.current = null;
+      reorderCommitsAction(planId, commitIds);
+    }
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -43,7 +61,7 @@ export function DraggableCommitList({
   );
 
   const handleDragEnd = useCallback(
-    async (event: DragEndEvent) => {
+    (event: DragEndEvent) => {
       const { active, over } = event;
       setActiveId(null);
 
@@ -51,17 +69,16 @@ export function DraggableCommitList({
         setItems((prev) => {
           const oldIndex = prev.findIndex((c) => c.id === active.id);
           const newIndex = prev.findIndex((c) => c.id === over.id);
-          const reordered = arrayMove(prev, oldIndex, newIndex);
-          // Fire and forget the server action
-          reorderCommitsAction(
-            planId,
-            reordered.map((c) => c.id)
-          );
-          return reordered;
+          const moved = arrayMove(prev, oldIndex, newIndex);
+          // Update priority numbers to reflect new order
+          const updated = moved.map((c, i) => ({ ...c, priority: i + 1 }));
+          // Schedule server action via ref (fires in useEffect after render)
+          pendingReorderRef.current = updated.map((c) => c.id);
+          return updated;
         });
       }
     },
-    [planId]
+    []
   );
 
   const activeCommit = activeId
@@ -75,6 +92,22 @@ export function DraggableCommitList({
         <p className="mt-1 text-xs text-text-muted">
           Add your first weekly commit to get started
         </p>
+      </div>
+    );
+  }
+
+  // Render static list until client mounts to avoid DndDescribedBy hydration mismatch
+  if (!mounted) {
+    return (
+      <div className="space-y-3">
+        {items.map((commit) => (
+          <CommitCard
+            key={commit.id}
+            commit={commit}
+            isDraft={true}
+            onEdit={onEditCommit}
+          />
+        ))}
       </div>
     );
   }
